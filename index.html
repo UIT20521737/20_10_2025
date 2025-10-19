@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>20/10 – Nguyễn Thị Thuỳ Trang</title>
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Poppins:wght@300;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg1:#0b0e14; --bg2:#070a11; --text:#fff;
+    --petal:#e33b2f; --petal-d:#b62b25;
+    --stem:#6a8f47; --leaf:#7aa05a; --leaf-d:#55773b;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%;margin:0;background:radial-gradient(1100px 660px at 50% 120%,var(--bg1),var(--bg2));color:var(--text);font-family:Poppins,system-ui,Segoe UI,Roboto,Arial}
+  .wrap{min-height:100%;position:relative;overflow:hidden}
+
+  /* Canvas pháo hoa phía sau */
+  #sky{position:fixed; inset:0; z-index:0; pointer-events:none}
+
+  /* Nội dung nổi phía trên */
+  .content{position:relative; z-index:2}
+
+  header{text-align:center;margin-top:48px;user-select:none}
+  header h1{
+    margin:0 10px; font-family:"Great Vibes",cursive; font-size:clamp(34px,6.4vw,86px);
+    background:linear-gradient(90deg,#fff,#ffe6f0,#fff);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+    animation:shine 6s linear infinite;
+    filter:drop-shadow(0 0 10px rgba(255,180,200,.7)) drop-shadow(0 2px 12px rgba(255,255,255,.35));
+  }
+  header p{margin:.35rem 0 0; opacity:.95; font-weight:600; text-shadow:0 2px 10px rgba(255,255,255,.25)}
+  @keyframes shine{to{background-position:200% 50%}}
+
+  /* Khung canh giữa theo chiều ngang */
+  .gardenOuter{
+    position:relative;
+    height:68vh;
+    margin-top:6px;
+    display:flex;
+    justify-content:center;
+  }
+  .garden{
+    position:relative;
+    width:min(1100px, 92vw);  /* chỉnh bề ngang vườn tại đây */
+    height:100%;
+  }
+
+  /* Bông hoa: căn theo TÂM (translateX(-50%)) */
+  .flowerWrap{
+    position:absolute;
+    left:50%;                 /* sẽ bị thay bằng % cụ thể trong JS */
+    transform-origin:50% 100%;
+    pointer-events:none;
+    transform:translateX(-50%) scale(var(--s,1));
+    animation:float 8s ease-in-out infinite;
+  }
+  @keyframes float{
+    50%{transform:translateX(-50%) translateY(-6px) scale(var(--s,1))}
+  }
+
+  svg.flower{
+    width:min(420px, 26vw);
+    height:auto;
+    filter:drop-shadow(0 12px 28px #0008);
+  }
+
+  /* Hiệu ứng nở cho từng bông (trễ khác nhau) */
+  .budGroup,.petalGroup{transform-origin:270px 235px}
+  .budGroup{animation:budOut .8s ease-out forwards; animation-delay:var(--d,0s); opacity:1}
+  .petalGroup{animation:petalIn .9s ease-out forwards; animation-delay:calc(var(--d,0s) + .35s); opacity:0}
+  @keyframes budOut{0%{transform:scale(1);opacity:1}100%{transform:scale(.6);opacity:0}}
+  @keyframes petalIn{0%{transform:scale(.6) rotate(-6deg);opacity:0}60%{opacity:1}100%{transform:scale(1) rotate(0);opacity:1}}
+  .loi-chuc{ display: block;max-height:5rem;font-size: 2rem; margin: 1rem 0 0; opacity:.95; font-weight:600; text-shadow:0 2px 10px rgba(255,255,255,.25); transition:opacity .35s}
+  .loi-chuc.fade{opacity:0}
+
+  .sig{position:fixed;right:10px;bottom:10px;font-size:12px;opacity:.55;z-index:2}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <audio id="bgm" src="jerry.mp3" preload="auto" loop autoplay muted playsinline></audio>
+  <!-- Pháo hoa (nền) -->
+  <canvas id="sky"></canvas>
+
+  <!-- Nội dung -->
+  <div class="content">
+    <header>
+      <h1>Chúc 20/10 vui vẻ<br/> Nguyễn Thị Thuỳ Trang!</h1>
+      <p class="loi-chuc"></p>
+    </header>
+
+    <!-- Vườn: canh giữa ngang -->
+    <div class="gardenOuter">
+      <div id="garden" class="garden"></div>
+    </div>
+  </div>
+
+  <div class="sig">From P02 with ❤️</div>
+</div>
+
+<!-- MẪU HOA để nhân bản -->
+<template id="flowerTpl">
+  <svg class="flower" viewBox="0 0 540 620" aria-hidden="true">
+    <!-- THÂN -->
+    <path d="M274,250 C270,320 268,380 270,430 C272,470 280,520 292,590"
+          fill="none" stroke="var(--stem)" stroke-width="14" stroke-linecap="round"/>
+    <!-- LÁ TRÁI -->
+    <path d="M260,380 C210,360 182,342 160,320 C196,322 224,330 260,356 Z"
+          fill="var(--leaf)" stroke="var(--leaf-d)" stroke-width="6" stroke-linejoin="round"/>
+    <!-- LÁ PHẢI NHỎ -->
+    <g transform="translate(36,62) rotate(-8,290,380)">
+      <path d="M302,410 C330,398 352,384 366,370 C340,372 322,382 302,398 Z"
+            fill="var(--leaf)" stroke="var(--leaf-d)" stroke-width="6" stroke-linejoin="round"/>
+    </g>
+    <!-- NỤ -->
+    <g class="budGroup">
+      <ellipse cx="270" cy="235" rx="28" ry="24" fill="#f2b3a8" stroke="var(--petal-d)" stroke-width="6"/>
+    </g>
+    <!-- CÁNH -->
+    <g class="petalGroup">
+      <path d="M270,170
+               C248,170 236,182 228,196
+               C216,216 214,238 217,256
+               C220,278 234,298 254,312
+               C264,320 276,324 288,324
+               C300,324 312,320 322,312
+               C342,298 356,278 359,256
+               C362,238 360,216 348,196
+               C340,182 328,170 306,170
+               C298,170 290,178 280,178
+               C270,178 262,170 254,170 Z"
+            fill="var(--petal)" stroke="var(--petal-d)" stroke-width="8" stroke-linejoin="round"/>
+      <path d="M244,210 C246,232 250,246 256,260"
+            fill="none" stroke="var(--petal-d)" stroke-width="5" stroke-linecap="round" opacity=".65"/>
+      <path d="M270,202 C270,228 272,248 276,266"
+            fill="none" stroke="var(--petal-d)" stroke-width="5" stroke-linecap="round" opacity=".65"/>
+      <path d="M298,210 C296,232 292,246 286,260"
+            fill="none" stroke="var(--petal-d)" stroke-width="5" stroke-linecap="round" opacity=".65"/>
+    </g>
+  </svg>
+</template>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const a = document.getElementById('bgm');
+  a.volume = 0.7;
+
+  // Luôn bảo đảm đang phát (dù đang muted)
+  const tryPlay = () => a.play().catch(()=>{});
+  tryPlay();
+
+  // Nếu trình duyệt CHO PHÉP, bỏ mute sau một nhịp ngắn
+  setTimeout(() => {
+    a.muted = false;
+    a.play().catch(()=>{}); // nếu vẫn bị chặn, trình duyệt sẽ giữ im lặng
+  }, 500);
+
+  // Khi người dùng có tương tác bất kỳ -> bỏ mute chắc chắn (không hiện nút nào)
+  const unlock = () => { a.muted = false; a.play().catch(()=>{}); cleanup(); };
+  const cleanup = () => {
+    window.removeEventListener('pointerdown', unlock);
+    window.removeEventListener('keydown', unlock);
+    window.removeEventListener('touchstart', unlock, {passive:true});
+  };
+  window.addEventListener('pointerdown', unlock);
+  window.addEventListener('keydown', unlock);
+  window.addEventListener('touchstart', unlock, {passive:true});
+});
+    /* ===== Lời chúc tự đổi mỗi 2 giây ===== */
+    /* === Jerry chạy khắp màn hình === */
+(function(){
+  // 1) Tạo <img> đúng cách
+  const jerry = document.createElement("img");
+  jerry.src = "jerry.png"; // đường dẫn ảnh
+  jerry.alt = "Jerry";
+  jerry.style.position = "fixed";
+  jerry.style.width = "80px";          // chỉnh kích thước ở đây
+  jerry.style.height = "auto";
+  jerry.style.left = "100px";
+  jerry.style.top  = "100px";
+  jerry.style.zIndex = "3";
+  jerry.style.pointerEvents = "none";  // không chặn click
+  jerry.style.transform = "scaleX(1)"; // chỉ dùng transform để lật
+  jerry.style.transition = "transform .15s";
+  document.body.appendChild(jerry);
+
+  // 2) Bắt đầu chạy sau khi ảnh đã tải để biết đúng kích thước
+  jerry.addEventListener('load', () => {
+    let x = 100, y = 100;
+    let vx = 3, vy = 2;
+
+    function bounds(){
+      // biên theo kích thước thật của ảnh
+      const w = jerry.offsetWidth || 80;
+      const h = jerry.offsetHeight || 80;
+      return { maxX: innerWidth - w, maxY: innerHeight - h, w, h };
+    }
+
+    function step(){
+      const { maxX, maxY, w } = bounds();
+      x += vx; y += vy;
+
+      if (x <= 0 || x >= maxX) {
+        vx *= -1;
+        // lật mặt theo hướng chạy
+        jerry.style.transform = `scaleX(${vx > 0 ? 1 : -1})`;
+        // kẹp vào biên để khỏi kẹt
+        x = Math.max(0, Math.min(x, maxX));
+      }
+      if (y <= 0 || y >= maxY) {
+        vy *= -1;
+        y = Math.max(0, Math.min(y, maxY));
+      }
+
+      jerry.style.left = x + "px";
+      jerry.style.top  = y + "px";
+      requestAnimationFrame(step);
+    }
+    step();
+
+    // 3) Thêm chút ngẫu nhiên hướng mỗi 3 giây
+    setInterval(()=>{
+      vx += (Math.random() - 0.5) * 2;
+      vy += (Math.random() - 0.5) * 2;
+      // giới hạn tốc độ để không vọt quá nhanh
+      vx = Math.max(-6, Math.min(vx, 6));
+      vy = Math.max(-5, Math.min(vy, 5));
+    }, 100);
+  });
+})();
+
+(function(){
+  const el = document.querySelector('.loi-chuc');
+  if(!el) return;
+
+const messages = [
+  "Chúc Trang 20/10 vui vẻ 🥰",
+  "Vạn sự bình an 🕊️",
+  "May mắn ngập tràn 🍀",
+  "Sớm thành siêu y tá, hay làm bất cứ điều gì em muốn 🩺✨",
+  "Bí thư ơi, cố lên! Mặc kệ bọn nó, tiến lên vì điểm cao! 💪🚀",
+  "P02 luôn coi chừng Chuột 🫶"
+];
+
+
+  let i = 0;
+  function showNext(){
+    // hiệu ứng mờ nhẹ (nếu có CSS .fade)
+    el.classList.add('fade');
+    setTimeout(()=>{
+      el.textContent = messages[i];
+      i = (i + 1) % messages.length;
+      el.classList.remove('fade');
+    }, 200); // thời gian mờ ra/vào
+  }
+
+  // khởi tạo + chạy đều 2 giây
+  showNext();
+  setInterval(showNext, 2000);
+})();
+/* ======= TẠO NHIỀU BÔNG – giàn đều theo CHIỀU NGANG (căn theo TÂM) ======= */
+(function(){
+  const garden = document.getElementById('garden');
+  const tpl = document.getElementById('flowerTpl');
+
+  const COUNT = 10;       // số bông
+  const EDGE  = 6;        // lề hai bên (%). Tăng nếu muốn chừa mép nhiều hơn.
+  const bottoms = [6,10,7,12,8,6,11,2,3,5];  // độ cao (vh) cho từng bông
+  const scales  = [0.95,1.05,0.92,1.12,1.0,0.9,1.08,0.84,0.86,0.9];
+  const delays  = [0.00,0.18,0.32,0.10,0.40,0.24,0.14,0.52,0.62,0.28];
+
+  const palettes = [
+    {petal:'#e33b2f', petalD:'#b62b25'},
+    {petal:'#ff6f91', petalD:'#d84b6f'},
+    {petal:'#ff9366', petalD:'#d36b44'},
+    {petal:'#f25aa0', petalD:'#c33a7a'},
+    {petal:'#ff4d6d', petalD:'#c6314f'}
+  ];
+
+  garden.innerHTML = '';
+
+  for (let i=0;i<COUNT;i++){
+    // x đều từ trái sang phải theo tâm, chừa lề EDGE hai bên
+    const t = COUNT===1 ? 0.5 : i/(COUNT-1);                  // 0..1
+    const x = EDGE + t*(100-2*EDGE);                          // %
+    const b = bottoms[i % bottoms.length];
+    const s = scales[i % scales.length];
+    const d = delays[i % delays.length];
+    const pal = palettes[i % palettes.length];
+
+    const node = tpl.content.firstElementChild.cloneNode(true);
+    const wrap = document.createElement('div');
+    wrap.className = 'flowerWrap';
+    wrap.style.left   = x + '%';       // là tâm bông
+    wrap.style.bottom = b + 'vh';
+    wrap.style.setProperty('--s', s);
+    wrap.style.setProperty('--d', d + 's');
+    wrap.style.setProperty('--petal', pal.petal);
+    wrap.style.setProperty('--petal-d', pal.petalD);
+
+    wrap.appendChild(node);
+    garden.appendChild(wrap);
+  }
+})();
+
+/* ======= PHÁO HOA TRÁI TIM – chạy nền phía sau ======= */
+(()=>{
+  const canvas=document.getElementById('sky');
+  const ctx=canvas.getContext('2d',{alpha:true});
+
+  let DPR=Math.min(window.devicePixelRatio||1,1.5), W=0,H=0;
+  function resize(){
+    DPR=Math.min(window.devicePixelRatio||1,1.5);
+    W=canvas.width=Math.floor(innerWidth*DPR);
+    H=canvas.height=Math.floor(innerHeight*DPR);
+    canvas.style.width=innerWidth+'px';
+    canvas.style.height=innerHeight+'px';
+  }
+  addEventListener('resize',resize,{passive:true}); resize();
+
+  const HEART=[], N=56;
+  for(let i=0;i<N;i++){
+    const t=2*Math.PI*i/N;
+    const x=16*Math.pow(Math.sin(t),3);
+    const y=13*Math.cos(t)-5*Math.cos(2*t)-2*Math.cos(3*t)-Math.cos(4*t);
+    HEART.push({x:x/18,y:-y/18});
+  }
+
+  const pts=[]; const MAX=640, GRAV=0.05, DRAG=0.994;
+  function boom(cx,cy,h=320,scale=1){
+    const size=(24*scale)*DPR, count=N;
+    for(let i=0;i<count;i++){
+      if(pts.length>=MAX) break;
+      const p=HEART[i], dx=p.x*size, dy=p.y*size, m=Math.hypot(dx,dy)||1;
+      const sp=(Math.random()*0.6+0.75)*scale;
+      pts.push({x:cx,y:cy,vx:(dx/m)*sp+(Math.random()-.5)*.08,vy:(dy/m)*sp+(Math.random()-.5)*.08,
+                l:1,d:.018+Math.random()*.014,h:h+(Math.random()*30-15),s:(Math.random()*1+0.9)*DPR});
+    }
+  }
+
+  let t=0;
+  function tick(){
+    requestAnimationFrame(tick);
+    ctx.globalCompositeOperation='source-over';
+    ctx.fillStyle='rgba(0,0,0,0.10)';
+    ctx.fillRect(0,0,W,H);
+
+    for(let i=pts.length-1;i>=0;i--){
+      const p=pts[i];
+      p.vx*=DRAG; p.vy=p.vy*DRAG+GRAV;
+      p.x+=p.vx*DPR; p.y+=p.vy*DPR; p.l-=p.d;
+      if(p.l<=0||p.y>H+8){pts.splice(i,1);continue;}
+      ctx.globalCompositeOperation='lighter';
+      const a=Math.max(p.l,0);
+      const g=ctx.createRadialGradient(p.x,p.y,0,p.x,p.y,6*p.s);
+      g.addColorStop(0,`hsla(${p.h},100%,70%,${.70*a})`);
+      g.addColorStop(1,`hsla(${p.h},100%,50%,0)`);
+      ctx.fillStyle=g; ctx.beginPath(); ctx.arc(p.x,p.y,4*p.s,0,Math.PI*2); ctx.fill();
+    }
+
+    t++;
+    if(t%80===0){ boom(W*0.5, H*0.26, Math.random()*360, 1.1); }
+    if(t%48===0){
+      boom(W*(0.18+Math.random()*0.2), H*(0.24+Math.random()*0.15), Math.random()*360, 0.9);
+      boom(W*(0.62+Math.random()*0.2), H*(0.24+Math.random()*0.15), Math.random()*360, 0.9);
+    }
+  }
+  tick();
+
+  addEventListener('pointerdown', e=>{
+    const r=canvas.getBoundingClientRect();
+    boom((e.clientX-r.left)*DPR,(e.clientY-r.top)*DPR, Math.random()*360, 1.0);
+  }, {passive:true});
+})();
+</script>
+</body>
+</html>
